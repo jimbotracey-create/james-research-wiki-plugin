@@ -1,0 +1,22 @@
+{
+  "name": "james-research-wiki",
+  "version": "0.2.0",
+  "description": "Operational toolkit for the JamesResearchWiki on GCP: deploy + cost-audit + db-query + restart-check skills, plus 6 specialist subagents (db-investigator, cost-watchdog, schema-explorer, deployment-verifier, report-reviewer, prompt-token-auditor) and deploy-safety hooks.",
+  "author": "James Tracey",
+  "homepage": "https://github.com/jimbotracey-create/James-Research-Wiki",
+  "agents": [
+    "./agents/wiki-db-investigator.md",
+    "./agents/deployment-verifier.md",
+    "./agents/cost-watchdog.md",
+    "./agents/schema-explorer.md",
+    "./agents/report-reviewer.md",
+    "./agents/prompt-token-auditor.md"
+  ],
+  "skills": [
+    "./skills/wiki-deploy",
+    "./skills/wiki-cost-audit",
+    "./skills/wiki-db-query",
+    "./skills/wiki-restart-check"
+  ],
+  "hooks": "./hooks/hooks.json"
+}

@@ -1,0 +1,42 @@
+{
+  "PreToolUse": [
+    {
+      "matcher": "Edit|Write|Bash|PowerShell",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node -e \"let i=''; process.stdin.on('data',c=>i+=c); process.stdin.on('end',()=>{const s=JSON.stringify(JSON.parse(i));if(/\\\\bwiki[^\\\"]{0,120}\\\\/\\\\.env\\\\b(?!ironment)/i.test(s)){console.error('Blocked: edit to wiki .env (contains ANTHROPIC_API_KEY, EODHD_API_KEY, WIKI_PG_PASSWORD). Update via Google Secret Manager or the kebab menu Admin UI.');process.exit(2)}})\""
+        }
+      ]
+    },
+    {
+      "matcher": "Bash|PowerShell",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node -e \"let i=''; process.stdin.on('data',c=>i+=c); process.stdin.on('end',()=>{const cmd=JSON.parse(i).tool_input?.command||'';if(/docker\\\\s+compose\\\\s+restart\\\\s+wiki/.test(cmd)){console.error('docker compose restart wiki does NOT pick up host code changes (container uses a baked image). Use: docker compose build wiki && docker compose up -d wiki  -- or invoke /wiki-deploy.');process.exit(2)}})\""
+        }
+      ]
+    },
+    {
+      "matcher": "Bash|PowerShell",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node -e \"let i=''; process.stdin.on('data',c=>i+=c); process.stdin.on('end',()=>{const cmd=JSON.parse(i).tool_input?.command||'';if(/git\\\\s+push\\\\s+(--force|-f\\\\b)[^&]*origin\\\\s+main/.test(cmd)){console.error('Refusing force-push to main. Use a feature branch + PR, or git push origin main without --force.');process.exit(2)}})\""
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Edit|Write",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "node -e \"let i=''; process.stdin.on('data',c=>i+=c); process.stdin.on('end',()=>{const p=JSON.parse(i).tool_input?.file_path||'';if(/(jimbotracey_gmail_com\\\\/wiki|JamesResearchWiki).*\\\\.(py|html|css|js)$/.test(p)){console.error('Reminder: host file changed -',p,'- if this is on the VM, run /wiki-deploy <msg> to rebuild + restart + push. Container will NOT pick up the change until rebuilt.')}})\""
+        }
+      ]
+    }
+  ]
+}
